@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Jameson's Word Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- Splash Screen -->
+  <section id="screen-splash" class="screen active">
+    <div class="splash-bg">
+      <div class="clouds">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+      </div>
+      <div class="hills">
+        <div class="hill hill-back"></div>
+        <div class="hill hill-front"></div>
+      </div>
+      <div class="flowers">
+        <span class="flower f1">🌸</span>
+        <span class="flower f2">🌼</span>
+        <span class="flower f3">🌷</span>
+        <span class="flower f4">🌻</span>
+        <span class="flower f5">🌺</span>
+      </div>
+    </div>
+    <div class="splash-content">
+      <h1 class="splash-title">
+        <span class="letter-s">S</span><span class="letter-i">i</span><span class="letter-g">g</span><span class="letter-h">h</span><span class="letter-t">t</span>
+        <br>
+        <span class="letter-w">W</span><span class="letter-o">o</span><span class="letter-r">r</span><span class="letter-d">d</span><span class="letter-s2">s</span>
+        <br>
+        <span class="game-subtitle">GAME</span>
+      </h1>
+      <div id="splash-mascot" class="splash-mascot"></div>
+      <p class="splash-tagline">Play. Learn. Grow!</p>
+      <p class="splash-sub">Let's learn sight words the fun way!</p>
+      <button id="btn-start" class="btn-start">
+        Let's Play! <span class="btn-arrow">&#10142;</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Home Dashboard -->
+  <section id="screen-home" class="screen">
+    <div class="home-header">
+      <div class="avatar-greeting">
+        <div id="home-avatar" class="home-avatar"></div>
+        <span class="greeting">Hi, Jameson!</span>
+      </div>
+      <div class="star-badge-home">
+        <span class="star-icon">&#11088;</span>
+        <span id="home-stars">0</span>
+      </div>
+    </div>
+
+    <div class="home-cards">
+      <div class="goal-card" id="card-goal">
+        <div class="goal-info">
+          <span class="goal-label">Today's Goal</span>
+          <div class="goal-progress-row">
+            <span class="star-icon-small">&#11088;</span>
+            <span id="goal-text">0 / 3 games</span>
+          </div>
+          <div class="goal-bar">
+            <div id="goal-fill" class="goal-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="goal-mascot" class="goal-mascot"></div>
+      </div>
+
+      <button class="home-card card-play" id="card-play">
+        <div class="card-left">
+          <div id="play-mascot" class="card-mascot"></div>
+        </div>
+        <div class="card-middle">
+          <span class="card-title card-title-blue">Play</span>
+          <span class="card-desc">Practice sight words in fun games!</span>
+        </div>
+        <div class="card-right">
+          <div class="play-circle">&#9654;</div>
+        </div>
+      </button>
+
+      <button class="home-card card-learn" id="card-learn">
+        <div class="card-left">
+          <div class="card-icon card-icon-green">&#128214;</div>
+        </div>
+        <div class="card-middle">
+          <span class="card-title card-title-green">Learn</span>
+          <span class="card-desc">Explore words and build your vocabulary!</span>
+        </div>
+        <div class="card-right">
+          <div class="learn-icon">&#128218;</div>
+        </div>
+      </button>
+
+      <button class="home-card card-progress" id="card-progress">
+        <div class="card-left">
+          <div id="progress-mascot" class="card-mascot-small"></div>
+        </div>
+        <div class="card-middle">
+          <span class="card-title card-title-orange">My Progress</span>
+          <span class="card-desc">See how you're doing and earn rewards!</span>
+        </div>
+        <div class="card-right">
+          <div class="trophy-icon">&#127942;</div>
+        </div>
+      </button>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn nav-active" data-tab="home">
+        <span class="nav-icon">&#127968;</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-btn" data-tab="words">
+        <span class="nav-icon nav-icon-text">Aa</span>
+        <span class="nav-label">Words</span>
+      </button>
+      <button class="nav-btn" data-tab="rewards">
+        <span class="nav-icon">&#127942;</span>
+        <span class="nav-label">Rewards</span>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <span class="nav-icon">&#9881;</span>
+        <span class="nav-label">Settings</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- Game Select Screen -->
+  <section id="screen-game-select" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" data-target="home">&#8592;</button>
+      <h2 class="screen-title">Pick a Game!</h2>
+    </div>
+    <div class="game-select-grid">
+      <button class="game-select-card gs-find" data-mode="find-word">
+        <span class="gs-icon">&#127919;</span>
+        <span class="gs-name">Find the Word</span>
+        <span class="gs-desc">Hear it, find it!</span>
+      </button>
+      <button class="game-select-card gs-spell" data-mode="spelling">
+        <span class="gs-icon">&#128029;</span>
+        <span class="gs-name">Spelling Bee</span>
+        <span class="gs-desc">Build the word!</span>
+      </button>
+      <button class="game-select-card gs-pop" data-mode="word-pop">
+        <span class="gs-icon">&#127880;</span>
+        <span class="gs-name">Word Pop</span>
+        <span class="gs-desc">Pop the bubbles!</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Words List Screen -->
+  <section id="screen-words" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" data-target="home">&#8592;</button>
+      <h2 class="screen-title">My Words</h2>
+    </div>
+    <div class="level-tabs">
+      <button class="level-tab active" data-level="prePrimer">Easy Words</button>
+      <button class="level-tab" data-level="primer">More Words</button>
+    </div>
+    <div id="words-grid" class="words-grid"></div>
+  </section>
+
+  <!-- Word Detail Screen -->
+  <section id="screen-word-detail" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" data-target="words">&#8592;</button>
+      <button id="btn-favorite" class="btn-favorite">&#9825;</button>
+    </div>
+    <div class="word-detail-content">
+      <div class="word-display-card">
+        <span id="detail-word" class="detail-word"></span>
+        <button id="btn-speak-detail" class="btn-speaker">&#128264;</button>
+      </div>
+      <div class="sentence-card">
+        <span class="sentence-label">Use it in a sentence</span>
+        <p id="detail-sentence" class="detail-sentence"></p>
+        <div id="detail-mascot" class="detail-mascot"></div>
+      </div>
+      <button id="btn-play-game" class="btn-play-game">
+        Play a Game <span class="btn-arrow">&#10142;</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Find the Word Game -->
+  <section id="screen-find-word" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" data-target="home">&#8592;</button>
+      <div class="progress-dots" id="fw-dots"></div>
+      <div class="star-badge-game">
+        <span class="star-icon">&#11088;</span>
+        <span id="fw-stars">0</span>
+      </div>
+    </div>
+    <div class="game-area">
+      <h2 class="game-instruction">Find the word</h2>
+      <div class="target-word-card">
+        <span id="fw-target" class="target-word-text"></span>
+        <button id="fw-speaker" class="btn-speaker">&#128264;</button>
+      </div>
+      <div id="fw-choices" class="choices-grid"></div>
+      <div id="fw-celebration" class="celebration-area"></div>
+    </div>
+  </section>
+
+  <!-- Spelling Bee Game -->
+  <section id="screen-spelling" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" data-target="home">&#8592;</button>
+      <div class="progress-dots" id="sp-dots"></div>
+      <div class="star-badge-game">
+        <span class="star-icon">&#11088;</span>
+        <span id="sp-stars">0</span>
+      </div>
+    </div>
+    <div class="game-area">
+      <h2 class="game-instruction">Spell the word!</h2>
+      <div id="sp-word-display" class="spell-word-display">
+        <span id="sp-word" class="spell-word-text"></span>
+      </div>
+      <div id="sp-blanks" class="letter-blanks"></div>
+      <div id="sp-tiles" class="letter-tiles"></div>
+      <button id="sp-hint" class="hint-btn" title="Hint">&#128161;</button>
+    </div>
+  </section>
+
+  <!-- Word Pop Game -->
+  <section id="screen-word-pop" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" data-target="home">&#8592;</button>
+      <div class="wp-target-area">
+        <span id="wp-target" class="wp-target-word"></span>
+        <button id="wp-speaker" class="btn-speaker btn-speaker-small">&#128264;</button>
+      </div>
+      <div class="star-badge-game">
+        <span class="star-icon">&#11088;</span>
+        <span id="wp-score">0</span>
+      </div>
+    </div>
+    <div id="wp-arena" class="bubble-arena"></div>
+  </section>
+
+  <!-- Results Screen -->
+  <section id="screen-results" class="screen">
+    <div class="results-content">
+      <h2 class="results-title">Great Work!</h2>
+      <div id="results-mascot" class="results-mascot"></div>
+      <div class="results-stars">
+        <span id="results-star-count" class="results-star-number">0</span>
+        <span class="results-star-label">Stars Earned!</span>
+      </div>
+      <div id="results-words" class="results-words"></div>
+      <div class="results-buttons">
+        <button id="btn-results-home" class="btn-results btn-results-home">
+          <span>&#127968;</span> Home
+        </button>
+        <button id="btn-results-replay" class="btn-results btn-results-replay">
+          <span>&#128260;</span> Play Again
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rewards Screen -->
+  <section id="screen-rewards" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" data-target="home">&#8592;</button>
+      <h2 class="screen-title">My Rewards</h2>
+    </div>
+    <div class="rewards-content">
+      <div class="rewards-summary">
+        <div class="reward-stat">
+          <span id="rewards-stars" class="reward-number">0</span>
+          <span class="reward-label">Total Stars</span>
+        </div>
+        <div class="reward-stat">
+          <span id="rewards-mastered" class="reward-number">0</span>
+          <span class="reward-label">Words Mastered</span>
+        </div>
+      </div>
+      <div class="achievements-title">Achievements</div>
+      <div id="achievements-grid" class="achievements-grid"></div>
+    </div>
+  </section>
+
+  <!-- Settings Screen -->
+  <section id="screen-settings" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" data-target="home">&#8592;</button>
+      <h2 class="screen-title">Settings</h2>
+    </div>
+    <div class="settings-content">
+      <div class="setting-row">
+        <span class="setting-label">&#128264; Sound</span>
+        <label class="toggle">
+          <input type="checkbox" id="sound-toggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">&#128031; Speech Speed</span>
+        <div class="speed-buttons">
+          <button class="speed-btn active" data-speed="slow">Slow</button>
+          <button class="speed-btn" data-speed="normal">Normal</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">&#128218; Word Level</span>
+        <div class="speed-buttons">
+          <button class="level-btn active" data-wlevel="prePrimer">Easy</button>
+          <button class="level-btn" data-wlevel="primer">More</button>
+          <button class="level-btn" data-wlevel="all">All</button>
+        </div>
+      </div>
+      <div class="setting-row setting-danger">
+        <button id="btn-reset" class="btn-reset">Reset Progress</button>
+        <p class="reset-warning">Tap twice to confirm</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Confetti container -->
+  <div id="confetti-container"></div>
+
+</div>
+
+<script src="words.js"></script>
+<script src="mascots.js"></script>
+<script src="sounds.js"></script>
+<script src="game.js"></script>
+
+</body>
+</html>
