@@ -840,10 +840,17 @@
       if (resetTaps >= 2) {
         Progress.reset();
         resetTaps = 0;
-        speakInstruction('Progress reset!');
         clearTimeout(resetTimer);
+        speakInstruction('Progress reset!');
+        showScreen('home');
+        initHome();
+        updateBottomNav('home');
       } else {
-        resetTimer = setTimeout(() => { resetTaps = 0; }, 3000);
+        $('#btn-reset').textContent = 'Tap again to confirm!';
+        resetTimer = setTimeout(() => {
+          resetTaps = 0;
+          $('#btn-reset').textContent = 'Reset Progress';
+        }, 3000);
       }
     };
   }
