@@ -505,6 +505,10 @@ body {
 .gs-find { background: linear-gradient(135deg, #4DABF7, #2196F3); }
 .gs-spell { background: linear-gradient(135deg, #FFB74D, #FF9800); }
 .gs-pop { background: linear-gradient(135deg, #F06292, #E91E63); }
+.gs-vocab { background: linear-gradient(135deg, #7C4DFF, #4527A0); }
+.gs-homo { background: linear-gradient(135deg, #FF6E40, #E64A19); }
+.gs-sent { background: linear-gradient(135deg, #26C6DA, #00838F); }
+.gs-spella { background: linear-gradient(135deg, #66BB6A, #2E7D32); }
 
 .gs-icon { font-size: 2.5rem; }
 .gs-name { font-size: 1.3rem; font-weight: 700; display: block; }
@@ -1391,4 +1395,521 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* === Profile Picker Screen === */
+#screen-profile {
+  background: linear-gradient(180deg, #FFF9DB 0%, #E3F2FD 100%);
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.profile-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 30px 20px;
+  width: 100%;
+}
+
+.profile-title {
+  font-size: 2.4rem;
+  margin-bottom: 40px;
+  color: #2D3436;
+  font-weight: 700;
+}
+
+.profile-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+
+.profile-card {
+  width: 100%;
+  max-width: 320px;
+  border: none;
+  border-radius: 24px;
+  padding: 24px 20px;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.15s, box-shadow 0.15s;
+  color: white;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.15), 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.profile-card:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+}
+
+.profile-jameson {
+  background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+}
+
+.profile-booshie {
+  background: linear-gradient(135deg, #7C4DFF 0%, #311B92 100%);
+}
+
+.profile-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+}
+
+.profile-name {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.profile-level {
+  font-size: 0.9rem;
+  opacity: 0.85;
+  background: rgba(255,255,255,0.2);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.profile-switch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.7);
+  font-size: 1.2rem;
+  cursor: pointer;
+  margin-right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* === Advanced Theme (Booshie) === */
+.theme-advanced {
+  font-family: 'Poppins', system-ui, sans-serif;
+}
+
+.theme-advanced #screen-home {
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: white;
+}
+
+.theme-advanced .greeting,
+.theme-advanced .screen-title,
+.theme-advanced .game-instruction,
+.theme-advanced .target-word-text,
+.theme-advanced .results-title {
+  color: white;
+}
+
+.theme-advanced .star-badge-home {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.theme-advanced .goal-card {
+  background: linear-gradient(135deg, #7C4DFF 0%, #311B92 100%);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.theme-advanced .home-card {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+
+.theme-advanced .card-title,
+.theme-advanced .card-desc {
+  color: white;
+}
+
+.theme-advanced .card-title-blue { color: #64B5F6; }
+.theme-advanced .card-title-green { color: #81C784; }
+.theme-advanced .card-title-orange { color: #FFB74D; }
+
+.theme-advanced .card-desc {
+  opacity: 0.8;
+  color: #B0BEC5;
+}
+
+.theme-advanced .play-circle {
+  background: linear-gradient(135deg, #7C4DFF, #311B92);
+}
+
+.theme-advanced .bottom-nav {
+  background: rgba(15, 52, 96, 0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.theme-advanced .nav-btn { color: #78909C; }
+.theme-advanced .nav-btn.nav-active { color: #FFD54F; }
+
+.theme-advanced .back-btn {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  backdrop-filter: blur(10px);
+}
+
+.theme-advanced #screen-game-select,
+.theme-advanced #screen-vocab,
+.theme-advanced #screen-homophone,
+.theme-advanced #screen-sentence,
+.theme-advanced #screen-spell-advanced,
+.theme-advanced #screen-words,
+.theme-advanced #screen-rewards,
+.theme-advanced #screen-settings,
+.theme-advanced #screen-results {
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+  color: white;
+}
+
+.theme-advanced .target-word-card,
+.theme-advanced .sentence-card-game,
+.theme-advanced .word-display-card {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+
+.theme-advanced .word-card {
+  background: rgba(255,255,255,0.1);
+  color: white;
+  border-color: rgba(255,255,255,0.15);
+}
+
+.theme-advanced .level-tab {
+  background: rgba(255,255,255,0.1);
+  color: #B0BEC5;
+}
+
+.theme-advanced .level-tab.active {
+  background: rgba(255,255,255,0.2);
+  color: white;
+}
+
+.theme-advanced .reward-stat,
+.theme-advanced .achievement,
+.theme-advanced .setting-row,
+.theme-advanced .results-content {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: white;
+}
+
+.theme-advanced .reward-label,
+.theme-advanced .achievement-name,
+.theme-advanced .achievement-desc,
+.theme-advanced .setting-label {
+  color: white;
+}
+
+.theme-advanced .reward-number {
+  color: #FFD54F;
+}
+
+.theme-advanced .achievements-title {
+  color: white;
+}
+
+.theme-advanced .stars-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, white, transparent),
+    radial-gradient(1px 1px at 40% 70%, #FFD54F, transparent),
+    radial-gradient(2px 2px at 70% 20%, white, transparent),
+    radial-gradient(1px 1px at 90% 80%, #B39DDB, transparent),
+    radial-gradient(2px 2px at 15% 85%, white, transparent),
+    radial-gradient(1px 1px at 55% 45%, #FFD54F, transparent),
+    radial-gradient(2px 2px at 85% 55%, white, transparent),
+    radial-gradient(1px 1px at 30% 15%, #B39DDB, transparent);
+  background-size: 300px 300px;
+  background-repeat: repeat;
+  opacity: 0.6;
+  animation: starTwinkle 4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes starTwinkle {
+  from { opacity: 0.3; }
+  to { opacity: 0.7; }
+}
+
+.theme-advanced #screen-home::before,
+.theme-advanced #screen-game-select::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 25% 35%, white, transparent),
+    radial-gradient(2px 2px at 65% 65%, #FFD54F, transparent),
+    radial-gradient(1px 1px at 80% 25%, white, transparent),
+    radial-gradient(2px 2px at 10% 75%, #B39DDB, transparent);
+  background-size: 250px 250px;
+  background-repeat: repeat;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Vocab Choices */
+.vocab-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+}
+
+.vocab-choice-btn {
+  background: white;
+  border: 3px solid transparent;
+  border-radius: 16px;
+  padding: 14px 18px;
+  font-size: 1rem;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.4;
+  transition: transform 0.12s, border-color 0.2s;
+  color: #2D3436;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+.vocab-choice-btn:active { transform: scale(0.97); }
+
+.vocab-choice-btn.correct {
+  border-color: #4CAF50;
+  background: #E8F5E9;
+  animation: celebratePop 0.5s ease;
+}
+
+.vocab-choice-btn.wrong {
+  animation: shake 0.5s ease;
+  border-color: #FF6B6B;
+}
+
+.theme-advanced .vocab-choice-btn {
+  background: rgba(255,255,255,0.1);
+  color: white;
+  border-color: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+}
+
+.theme-advanced .vocab-choice-btn.correct {
+  background: rgba(76, 175, 80, 0.3);
+  border-color: #4CAF50;
+}
+
+.theme-advanced .choice-btn {
+  background: rgba(255,255,255,0.1);
+  color: white;
+  backdrop-filter: blur(10px);
+}
+
+.theme-advanced .choice-btn.correct {
+  background: rgba(76, 175, 80, 0.3);
+  border-color: #4CAF50;
+}
+
+/* Sentence card for advanced games */
+.sentence-card-game {
+  background: white;
+  border-radius: 20px;
+  padding: 24px 20px;
+  margin-bottom: 24px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  position: relative;
+}
+
+.sentence-text {
+  font-size: 1.3rem;
+  line-height: 1.5;
+  color: #2D3436;
+  font-weight: 500;
+}
+
+.theme-advanced .sentence-text {
+  color: white;
+}
+
+.sentence-text .blank {
+  display: inline-block;
+  min-width: 60px;
+  border-bottom: 3px solid #7C4DFF;
+  margin: 0 4px;
+  font-weight: 700;
+  color: #7C4DFF;
+}
+
+.theme-advanced .sentence-text .blank {
+  border-bottom-color: #FFD54F;
+  color: #FFD54F;
+}
+
+.hint-btn-inline {
+  background: #FFD43B;
+  color: #2D3436;
+  border: none;
+  border-radius: 50px;
+  padding: 10px 20px;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 16px;
+  box-shadow: 0 3px 0 #F0C000;
+}
+
+.hint-btn-inline:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #F0C000;
+}
+
+.hint-text {
+  margin-top: 12px;
+  padding: 10px 16px;
+  background: rgba(255,212,59,0.2);
+  border-radius: 12px;
+  font-size: 0.95rem;
+  color: #B45309;
+  font-weight: 500;
+  min-height: 20px;
+  text-align: center;
+  max-width: 380px;
+}
+
+.theme-advanced .hint-text {
+  background: rgba(255,213,79,0.15);
+  color: #FFD54F;
+}
+
+/* Advanced Spelling */
+.big-speaker-btn {
+  background: linear-gradient(135deg, #7C4DFF, #311B92);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 20px 40px;
+  font-size: 1.2rem;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 30px 0 20px;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.2), 0 8px 20px rgba(124,77,255,0.4);
+  transition: transform 0.1s;
+}
+
+.big-speaker-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+}
+
+.spell-input {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px 20px;
+  font-size: 1.4rem;
+  font-family: inherit;
+  font-weight: 600;
+  border: 3px solid #E0E0E0;
+  border-radius: 16px;
+  text-align: center;
+  outline: none;
+  background: white;
+  color: #2D3436;
+  margin: 16px 0;
+}
+
+.spell-input:focus { border-color: #7C4DFF; }
+
+.theme-advanced .spell-input {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.3);
+  color: white;
+  backdrop-filter: blur(10px);
+}
+
+.theme-advanced .spell-input:focus {
+  border-color: #FFD54F;
+}
+
+.check-btn {
+  background: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 14px 40px;
+  font-size: 1.1rem;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #388E3C;
+  transition: transform 0.1s;
+}
+
+.check-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #388E3C;
+}
+
+.spa-feedback {
+  margin-top: 20px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  min-height: 30px;
+  text-align: center;
+}
+
+.spa-feedback.correct { color: #4CAF50; }
+.spa-feedback.wrong { color: #FF6B6B; }
+
+.theme-advanced .spa-feedback.correct { color: #81C784; }
+.theme-advanced .spa-feedback.wrong { color: #FF8A80; }
+
+.gem-icon {
+  font-size: 1.1rem;
+}
+
+.theme-advanced .star-icon,
+.theme-advanced .star-icon-small {
+  filter: hue-rotate(220deg) saturate(1.5);
+}
+
+/* Override goal mascot for advanced theme */
+.theme-advanced .goal-mascot { opacity: 0.9; }
+
+.vocab-word-card {
+  margin-bottom: 24px;
+}
+
+.theme-advanced .vocab-word-card .target-word-text {
+  background: linear-gradient(135deg, #FFD54F, #B39DDB);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }

@@ -3,18 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Jameson's Word Adventure</title>
+  <title>Word Adventure</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <div id="app">
 
+  <!-- Profile Picker Screen -->
+  <section id="screen-profile" class="screen active">
+    <div class="profile-bg">
+      <div class="stars-bg"></div>
+    </div>
+    <div class="profile-content">
+      <h1 class="profile-title">Who's playing?</h1>
+      <div class="profile-cards">
+        <button class="profile-card profile-jameson" data-profile="jameson">
+          <div class="profile-avatar" id="profile-avatar-jameson"></div>
+          <span class="profile-name">Jameson</span>
+          <span class="profile-level">Kindergarten</span>
+        </button>
+        <button class="profile-card profile-booshie" data-profile="booshie">
+          <div class="profile-avatar" id="profile-avatar-booshie"></div>
+          <span class="profile-name">Booshie</span>
+          <span class="profile-level">Advanced</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
   <!-- Splash Screen -->
-  <section id="screen-splash" class="screen active">
+  <section id="screen-splash" class="screen">
     <div class="splash-bg">
       <div class="clouds">
         <div class="cloud cloud-1"></div>
@@ -54,11 +76,12 @@
   <section id="screen-home" class="screen">
     <div class="home-header">
       <div class="avatar-greeting">
+        <button id="profile-switch" class="profile-switch" title="Switch profile">&#8634;</button>
         <div id="home-avatar" class="home-avatar"></div>
-        <span class="greeting">Hi, Jameson!</span>
+        <span class="greeting" id="home-greeting">Hi, Jameson!</span>
       </div>
       <div class="star-badge-home">
-        <span class="star-icon">&#11088;</span>
+        <span class="star-icon" id="home-star-icon">&#11088;</span>
         <span id="home-stars">0</span>
       </div>
     </div>
@@ -144,22 +167,8 @@
       <button class="back-btn" data-target="home">&#8592;</button>
       <h2 class="screen-title">Pick a Game!</h2>
     </div>
-    <div class="game-select-grid">
-      <button class="game-select-card gs-find" data-mode="find-word">
-        <span class="gs-icon">&#127919;</span>
-        <span class="gs-name">Find the Word</span>
-        <span class="gs-desc">Hear it, find it!</span>
-      </button>
-      <button class="game-select-card gs-spell" data-mode="spelling">
-        <span class="gs-icon">&#128029;</span>
-        <span class="gs-name">Spelling Bee</span>
-        <span class="gs-desc">Build the word!</span>
-      </button>
-      <button class="game-select-card gs-pop" data-mode="word-pop">
-        <span class="gs-icon">&#127880;</span>
-        <span class="gs-name">Word Pop</span>
-        <span class="gs-desc">Pop the bubbles!</span>
-      </button>
+    <div class="game-select-grid" id="game-select-grid">
+      <!-- Populated by JS based on profile -->
     </div>
   </section>
 
@@ -256,6 +265,87 @@
     <div id="wp-arena" class="bubble-arena"></div>
   </section>
 
+  <!-- Vocab Match Game (Advanced) -->
+  <section id="screen-vocab" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" data-target="game-select">&#8592;</button>
+      <div class="progress-dots" id="vocab-dots"></div>
+      <div class="star-badge-game">
+        <span class="gem-icon">&#128142;</span>
+        <span id="vocab-stars">0</span>
+      </div>
+    </div>
+    <div class="game-area">
+      <h2 class="game-instruction" id="vocab-instruction">What does this word mean?</h2>
+      <div class="target-word-card vocab-word-card">
+        <span id="vocab-target" class="target-word-text"></span>
+        <button id="vocab-speaker" class="btn-speaker">&#128264;</button>
+      </div>
+      <div id="vocab-choices" class="vocab-choices"></div>
+    </div>
+  </section>
+
+  <!-- Homophone Challenge (Advanced) -->
+  <section id="screen-homophone" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" data-target="game-select">&#8592;</button>
+      <div class="progress-dots" id="hp-dots"></div>
+      <div class="star-badge-game">
+        <span class="gem-icon">&#128142;</span>
+        <span id="hp-stars">0</span>
+      </div>
+    </div>
+    <div class="game-area">
+      <h2 class="game-instruction">Pick the right word</h2>
+      <div class="sentence-card-game">
+        <p id="hp-sentence" class="sentence-text"></p>
+        <button id="hp-speaker" class="btn-speaker">&#128264;</button>
+      </div>
+      <div id="hp-choices" class="choices-grid"></div>
+    </div>
+  </section>
+
+  <!-- Sentence Completion (Advanced) -->
+  <section id="screen-sentence" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" data-target="game-select">&#8592;</button>
+      <div class="progress-dots" id="sc-dots"></div>
+      <div class="star-badge-game">
+        <span class="gem-icon">&#128142;</span>
+        <span id="sc-stars">0</span>
+      </div>
+    </div>
+    <div class="game-area">
+      <h2 class="game-instruction">Complete the sentence</h2>
+      <div class="sentence-card-game">
+        <p id="sc-sentence" class="sentence-text"></p>
+        <button id="sc-speaker" class="btn-speaker">&#128264;</button>
+      </div>
+      <div id="sc-choices" class="vocab-choices"></div>
+      <button id="sc-hint-btn" class="hint-btn-inline">&#128161; Hint</button>
+      <div id="sc-hint" class="hint-text"></div>
+    </div>
+  </section>
+
+  <!-- Advanced Spelling -->
+  <section id="screen-spell-advanced" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" data-target="game-select">&#8592;</button>
+      <div class="progress-dots" id="spa-dots"></div>
+      <div class="star-badge-game">
+        <span class="gem-icon">&#128142;</span>
+        <span id="spa-stars">0</span>
+      </div>
+    </div>
+    <div class="game-area">
+      <h2 class="game-instruction">Listen and spell</h2>
+      <button id="spa-replay" class="big-speaker-btn">&#128266; Hear word</button>
+      <input id="spa-input" class="spell-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Type the word..." maxlength="20">
+      <button id="spa-check" class="check-btn">Check</button>
+      <div id="spa-feedback" class="spa-feedback"></div>
+    </div>
+  </section>
+
   <!-- Results Screen -->
   <section id="screen-results" class="screen">
     <div class="results-content">
@@ -341,6 +431,7 @@
 </div>
 
 <script src="words.js"></script>
+<script src="wordsAdvanced.js"></script>
 <script src="mascots.js"></script>
 <script src="sounds.js"></script>
 <script src="game.js"></script>

@@ -34,9 +34,32 @@
 
   // --- State ---
   let state = {
-    screen: 'splash',
+    screen: 'profile',
+    profile: null, // 'jameson' or 'booshie'
     wordLevel: 'prePrimer',
     speechRate: 0.85
+  };
+
+  const PROFILES = {
+    jameson: {
+      name: 'Jameson',
+      theme: 'kid',
+      games: [
+        { mode: 'find-word', icon: '\u{1F3AF}', name: 'Find the Word', desc: 'Hear it, find it!', cls: 'gs-find' },
+        { mode: 'spelling', icon: '\u{1F41D}', name: 'Spelling Bee', desc: 'Build the word!', cls: 'gs-spell' },
+        { mode: 'word-pop', icon: '\u{1F388}', name: 'Word Pop', desc: 'Pop the bubbles!', cls: 'gs-pop' }
+      ]
+    },
+    booshie: {
+      name: 'Booshie',
+      theme: 'advanced',
+      games: [
+        { mode: 'vocab', icon: '\u{1F4D6}', name: 'Word Meaning', desc: 'Match words to definitions', cls: 'gs-vocab' },
+        { mode: 'homophone', icon: '\u{1F500}', name: 'Tricky Words', desc: 'Their, there, they’re...', cls: 'gs-homo' },
+        { mode: 'sentence', icon: '\u{1F4DD}', name: 'Sentence Builder', desc: 'Fill in the blank', cls: 'gs-sent' },
+        { mode: 'spell-advanced', icon: '\u{270D}\u{FE0F}', name: 'Spelling Test', desc: 'Listen and type', cls: 'gs-spella' }
+      ]
+    }
   };
 
   let fw = { round: 0, stars: 0, target: '', words: [], results: [], disabled: false };
@@ -49,12 +72,15 @@
 
   // --- Progress ---
   const Progress = {
-    _key: 'jwa-progress-v1',
     _data: null,
+
+    _key() {
+      return 'jwa-progress-' + (state.profile || 'jameson') + '-v1';
+    },
 
     load() {
       try {
-        const raw = localStorage.getItem(this._key);
+        const raw = localStorage.getItem(this._key());
         this._data = raw ? JSON.parse(raw) : { words: {}, dailyGames: 0, lastDate: null };
       } catch {
         this._data = { words: {}, dailyGames: 0, lastDate: null };
@@ -64,7 +90,7 @@
     },
 
     save() {
-      try { localStorage.setItem(this._key, JSON.stringify(this._data)); } catch {}
+      try { localStorage.setItem(this._key(), JSON.stringify(this._data)); } catch {}
     },
 
     _checkDate() {
@@ -288,31 +314,104 @@
 
   function cleanup() {
     if (state.screen === 'word-pop') WordPop.cleanup();
+    else if (state.screen === 'vocab') Vocab.cleanup();
+    else if (state.screen === 'homophone') Homophone.cleanup();
+    else if (state.screen === 'sentence') Sentence.cleanup();
+    else if (state.screen === 'spell-advanced') SpellAdvanced.cleanup();
+  }
+
+  // --- Profile Picker ---
+  function initProfilePicker() {
+    $('#profile-avatar-jameson').innerHTML = MASCOTS.star(60);
+    $('#profile-avatar-booshie').innerHTML = '\u{1F9DA}';
+    $('#profile-avatar-booshie').style.fontSize = '3rem';
+
+    $$('.profile-card').forEach(card => {
+      card.onclick = () => {
+        const profileId = card.dataset.profile;
+        selectProfile(profileId);
+      };
+    });
+  }
+
+  function selectProfile(profileId) {
+    initAudio();
+    state.profile = profileId;
+    try { localStorage.setItem('jwa-lastProfile', profileId); } catch {}
+    applyTheme();
+    Progress.load();
+    if (profileId === 'jameson') {
+      showScreen('splash');
+      setTimeout(() => $('#btn-start').focus(), 100);
+    } else {
+      showScreen('home');
+      initHome();
+      setTimeout(() => speakInstruction('Welcome back, Booshie!'), 300);
+    }
+  }
+
+  function applyTheme() {
+    const profile = PROFILES[state.profile];
+    if (!profile) return;
+    document.body.classList.remove('theme-kid', 'theme-advanced');
+    document.body.classList.add('theme-' + profile.theme);
+  }
+
+  function switchProfile() {
+    state.profile = null;
+    document.body.classList.remove('theme-kid', 'theme-advanced');
+    try { localStorage.removeItem('jwa-lastProfile'); } catch {}
+    showScreen('profile');
   }
 
   // --- Splash Screen ---
   function initSplash() {
     $('#splash-mascot').innerHTML = MASCOTS.star(130);
-    $('#btn-start').addEventListener('click', () => {
+    const startBtn = $('#btn-start');
+    const newBtn = startBtn.cloneNode(true);
+    startBtn.parentNode.replaceChild(newBtn, startBtn);
+    newBtn.addEventListener('click', () => {
       initAudio();
-      Progress.load();
       showScreen('home');
       initHome();
-      setTimeout(() => speakInstruction("Welcome to Jameson's Word Adventure!"), 300);
+      setTimeout(() => speakInstruction("Welcome, Jameson!"), 300);
     });
   }
 
   // --- Home Screen ---
   function initHome() {
+    const profile = PROFILES[state.profile] || PROFILES.jameson;
     updateHomeStats();
-    $('#home-avatar').innerHTML = MASCOTS.star(40);
-    $('#goal-mascot').innerHTML = MASCOTS.star(70);
-    $('#play-mascot').innerHTML = MASCOTS.octopus(50);
-    $('#progress-mascot').innerHTML = MASCOTS.star(40);
+    $('#home-greeting').textContent = 'Hi, ' + profile.name + '!';
+
+    if (state.profile === 'booshie') {
+      $('#home-avatar').innerHTML = '\u{1F9DA}';
+      $('#home-avatar').style.fontSize = '1.6rem';
+      $('#goal-mascot').innerHTML = '\u{1F4AB}';
+      $('#goal-mascot').style.fontSize = '3rem';
+      $('#play-mascot').innerHTML = '\u{1F3AE}';
+      $('#play-mascot').style.fontSize = '2.5rem';
+      $('#progress-mascot').innerHTML = '\u{1F3C6}';
+      $('#progress-mascot').style.fontSize = '2rem';
+      $('#home-star-icon').textContent = '\u{1F48E}';
+    } else {
+      $('#home-avatar').innerHTML = MASCOTS.star(40);
+      $('#home-avatar').style.fontSize = '';
+      $('#goal-mascot').innerHTML = MASCOTS.star(70);
+      $('#goal-mascot').style.fontSize = '';
+      $('#play-mascot').innerHTML = MASCOTS.octopus(50);
+      $('#play-mascot').style.fontSize = '';
+      $('#progress-mascot').innerHTML = MASCOTS.star(40);
+      $('#progress-mascot').style.fontSize = '';
+      $('#home-star-icon').textContent = '\u{2B50}';
+    }
+
+    $('#profile-switch').onclick = switchProfile;
 
     $('#card-play').onclick = () => {
       speakInstruction('Pick a game!');
       showScreen('game-select');
+      renderGameSelect();
     };
     $('#card-learn').onclick = () => {
       speakInstruction('Words!');
@@ -346,24 +445,45 @@
   }
 
   // --- Game Select ---
-  function initGameSelect() {
-    $$('.game-select-card').forEach(card => {
-      card.onclick = () => {
-        const mode = card.dataset.mode;
-        lastMode = mode;
-        if (mode === 'find-word') FindWord.start();
-        else if (mode === 'spelling') SpellingBee.start();
-        else if (mode === 'word-pop') WordPop.start();
-      };
+  function renderGameSelect() {
+    const profile = PROFILES[state.profile] || PROFILES.jameson;
+    const grid = $('#game-select-grid');
+    grid.innerHTML = '';
+    profile.games.forEach(game => {
+      const card = el('button', 'game-select-card ' + game.cls);
+      card.dataset.mode = game.mode;
+      card.innerHTML = `
+        <span class="gs-icon">${game.icon}</span>
+        <span class="gs-name">${game.name}</span>
+        <span class="gs-desc">${game.desc}</span>
+      `;
+      card.onclick = () => launchGame(game.mode);
+      grid.appendChild(card);
     });
+  }
+
+  function launchGame(mode) {
+    lastMode = mode;
+    if (mode === 'find-word') FindWord.start();
+    else if (mode === 'spelling') SpellingBee.start();
+    else if (mode === 'word-pop') WordPop.start();
+    else if (mode === 'vocab') Vocab.start();
+    else if (mode === 'homophone') Homophone.start();
+    else if (mode === 'sentence') Sentence.start();
+    else if (mode === 'spell-advanced') SpellAdvanced.start();
   }
 
   // --- Words Screen ---
   function renderWords() {
+    if (state.profile === 'booshie') {
+      renderVocabList();
+      return;
+    }
     const level = state.wordLevel === 'all' ? 'prePrimer' : state.wordLevel;
     renderWordGrid(level);
 
     $$('.level-tab').forEach(tab => {
+      tab.style.display = '';
       tab.classList.toggle('active', tab.dataset.level === level);
       tab.onclick = () => {
         $$('.level-tab').forEach(t => t.classList.remove('active'));
@@ -371,6 +491,57 @@
         renderWordGrid(tab.dataset.level);
       };
     });
+  }
+
+  function renderVocabList() {
+    $$('.level-tab').forEach(tab => { tab.style.display = 'none'; });
+    const grid = $('#words-grid');
+    grid.innerHTML = '';
+    VOCAB_WORDS.forEach(entry => {
+      const card = el('button', 'word-card');
+      const mastery = Progress.getMastery(entry.word);
+      if (mastery >= CONFIG.MASTERY_THRESHOLD) card.classList.add('mastered');
+      const wordText = el('span', 'word-text', entry.word);
+      const badge = el('span', 'star-badge', '💎');
+      card.appendChild(wordText);
+      card.appendChild(badge);
+      card.onclick = () => {
+        speak(entry.word, state.speechRate);
+        card.classList.add('spoken');
+        card.addEventListener('animationend', () => card.classList.remove('spoken'), { once: true });
+        Progress.recordSeen(entry.word);
+        setTimeout(() => showVocabDetail(entry), 400);
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  function showVocabDetail(entry) {
+    showScreen('word-detail');
+    $('#detail-word').textContent = entry.word;
+    $('#detail-mascot').innerHTML = '\u{1F4D6}';
+    $('#detail-mascot').style.fontSize = '2.5rem';
+
+    const example = entry.example;
+    const highlighted = example.replace(
+      new RegExp('\\b' + entry.word + '\\b', 'gi'),
+      `<span class="highlight">${entry.word}</span>`
+    );
+    const synAnt = `
+      <div style="margin-top:12px; font-size:0.95rem;">
+        <strong style="color:#7C4DFF;">Definition:</strong> ${entry.def}<br>
+        ${entry.syn ? `<strong style="color:#4CAF50;">Synonyms:</strong> ${entry.syn.join(', ')}<br>` : ''}
+        ${entry.ant ? `<strong style="color:#FF6B6B;">Opposites:</strong> ${entry.ant.join(', ')}` : ''}
+      </div>
+    `;
+    $('#detail-sentence').innerHTML = highlighted + synAnt;
+
+    $('#btn-speak-detail').onclick = () => speak(entry.word, state.speechRate);
+    $('#btn-play-game').onclick = () => {
+      showScreen('game-select');
+      renderGameSelect();
+    };
+    speak(entry.word, state.speechRate);
   }
 
   function renderWordGrid(level) {
@@ -861,6 +1032,366 @@
     });
   }
 
+  // === ADVANCED GAME MODES ===
+
+  // --- Vocab Match ---
+  const Vocab = {
+    _timeout: null,
+    state: { round: 0, stars: 0, target: null, items: [], results: [], mode: 'def', disabled: false },
+
+    start() {
+      this.state = { round: 0, stars: 0, target: null, items: [], results: [], mode: 'def', disabled: false };
+      const total = 10;
+      this.state.items = getRandomVocab(total);
+      showScreen('vocab');
+      $('#vocab-stars').textContent = '0';
+      updateDots('#vocab-dots', total, 0, 0);
+      speakInstruction('What does this word mean?');
+      setTimeout(() => this.nextRound(), 1200);
+
+      $('#vocab-speaker').onclick = () => {
+        if (this.state.target) speak(this.state.target.word, state.speechRate);
+      };
+    },
+
+    cleanup() { clearTimeout(this._timeout); },
+
+    nextRound() {
+      if (this.state.round >= this.state.items.length) {
+        this.finish();
+        return;
+      }
+      this.state.target = this.state.items[this.state.round];
+      this.state.disabled = false;
+      const modes = ['def', 'syn', 'ant'];
+      const validModes = modes.filter(m => {
+        if (m === 'def') return true;
+        if (m === 'syn') return this.state.target.syn && this.state.target.syn.length > 0;
+        if (m === 'ant') return this.state.target.ant && this.state.target.ant.length > 0;
+      });
+      this.state.mode = rand(validModes);
+
+      updateDots('#vocab-dots', this.state.items.length, this.state.round, this.state.round);
+      $('#vocab-target').textContent = this.state.target.word;
+
+      let instruction, correct, distractors;
+      if (this.state.mode === 'def') {
+        instruction = 'What does this word mean?';
+        correct = this.state.target.def;
+        const others = VOCAB_WORDS.filter(w => w.word !== this.state.target.word);
+        distractors = shuffle(others).slice(0, 3).map(w => w.def);
+      } else if (this.state.mode === 'syn') {
+        instruction = 'Pick a word that means the same';
+        correct = rand(this.state.target.syn);
+        const others = VOCAB_WORDS.filter(w => w.word !== this.state.target.word).flatMap(w => w.ant);
+        distractors = shuffle(others).slice(0, 3);
+      } else {
+        instruction = 'Pick the opposite';
+        correct = rand(this.state.target.ant);
+        const others = VOCAB_WORDS.filter(w => w.word !== this.state.target.word).flatMap(w => w.syn);
+        distractors = shuffle(others).slice(0, 3);
+      }
+
+      $('#vocab-instruction').textContent = instruction;
+      const choices = shuffle([correct, ...distractors]);
+      const grid = $('#vocab-choices');
+      grid.innerHTML = '';
+      choices.forEach(text => {
+        const btn = el('button', 'vocab-choice-btn', text);
+        btn.onclick = () => this.onChoice(text, btn, correct);
+        grid.appendChild(btn);
+      });
+
+      speak(this.state.target.word, state.speechRate);
+    },
+
+    onChoice(chosen, btn, correct) {
+      if (this.state.disabled) return;
+      if (chosen === correct) {
+        this.state.disabled = true;
+        btn.classList.add('correct');
+        Progress.recordCorrect(this.state.target.word);
+        this.state.stars++;
+        this.state.results.push({ word: this.state.target.word, correct: true });
+        $('#vocab-stars').textContent = this.state.stars;
+        celebrate();
+        speakInstruction(rand(ENCOURAGEMENTS));
+        this.state.round++;
+        this._timeout = setTimeout(() => this.nextRound(), CONFIG.ADVANCE_MS);
+      } else {
+        btn.classList.add('wrong');
+        btn.addEventListener('animationend', () => btn.classList.remove('wrong'), { once: true });
+        playWrongSound();
+        speakInstruction('Try again!');
+      }
+    },
+
+    finish() {
+      Progress.recordGame();
+      pendingResults = {
+        mode: 'Word Meaning',
+        icon: '📖',
+        stars: this.state.stars,
+        total: this.state.items.length,
+        results: this.state.results,
+        replayMode: 'vocab'
+      };
+      showScreen('results');
+      renderResults();
+    }
+  };
+
+  // --- Homophone ---
+  const Homophone = {
+    _timeout: null,
+    state: { round: 0, stars: 0, target: null, items: [], results: [], disabled: false },
+
+    start() {
+      const total = 10;
+      this.state = { round: 0, stars: 0, target: null, items: shuffle(HOMOPHONES).slice(0, total), results: [], disabled: false };
+      showScreen('homophone');
+      $('#hp-stars').textContent = '0';
+      updateDots('#hp-dots', total, 0, 0);
+      speakInstruction('Pick the right word!');
+      setTimeout(() => this.nextRound(), 1200);
+
+      $('#hp-speaker').onclick = () => {
+        if (this.state.target) speakSentence(this.state.target.speak);
+      };
+    },
+
+    cleanup() { clearTimeout(this._timeout); },
+
+    nextRound() {
+      if (this.state.round >= this.state.items.length) {
+        this.finish();
+        return;
+      }
+      this.state.target = this.state.items[this.state.round];
+      this.state.disabled = false;
+      updateDots('#hp-dots', this.state.items.length, this.state.round, this.state.round);
+
+      const sentenceHtml = this.state.target.sentence.replace('___', '<span class="blank">_____</span>');
+      $('#hp-sentence').innerHTML = sentenceHtml;
+
+      const choices = shuffle([...this.state.target.options]);
+      const grid = $('#hp-choices');
+      grid.innerHTML = '';
+      choices.forEach(opt => {
+        const btn = el('button', 'choice-btn', opt);
+        btn.onclick = () => this.onChoice(opt, btn);
+        grid.appendChild(btn);
+      });
+
+      speakSentence(this.state.target.speak);
+    },
+
+    onChoice(chosen, btn) {
+      if (this.state.disabled) return;
+      if (chosen === this.state.target.answer) {
+        this.state.disabled = true;
+        btn.classList.add('correct');
+        this.state.stars++;
+        this.state.results.push({ word: this.state.target.answer, correct: true });
+        $('#hp-stars').textContent = this.state.stars;
+        Progress.recordCorrect('hp_' + this.state.target.answer);
+        celebrate();
+        speakSentence(this.state.target.sentence.replace('___', this.state.target.answer));
+        this.state.round++;
+        this._timeout = setTimeout(() => this.nextRound(), 2500);
+      } else {
+        btn.classList.add('wrong');
+        btn.addEventListener('animationend', () => btn.classList.remove('wrong'), { once: true });
+        playWrongSound();
+        speakInstruction('Try again!');
+      }
+    },
+
+    finish() {
+      Progress.recordGame();
+      pendingResults = {
+        mode: 'Tricky Words',
+        icon: '🔀',
+        stars: this.state.stars,
+        total: this.state.items.length,
+        results: this.state.results,
+        replayMode: 'homophone'
+      };
+      showScreen('results');
+      renderResults();
+    }
+  };
+
+  // --- Sentence Completion ---
+  const Sentence = {
+    _timeout: null,
+    state: { round: 0, stars: 0, target: null, items: [], results: [], disabled: false, hintUsed: false },
+
+    start() {
+      const total = 10;
+      this.state = { round: 0, stars: 0, target: null, items: shuffle(SENTENCE_COMPLETION).slice(0, total), results: [], disabled: false, hintUsed: false };
+      showScreen('sentence');
+      $('#sc-stars').textContent = '0';
+      updateDots('#sc-dots', total, 0, 0);
+      speakInstruction('Complete the sentence!');
+      setTimeout(() => this.nextRound(), 1200);
+
+      $('#sc-speaker').onclick = () => {
+        if (this.state.target) speakSentence(this.state.target.sentence.replace('___', 'blank'));
+      };
+
+      $('#sc-hint-btn').onclick = () => {
+        this.state.hintUsed = true;
+        $('#sc-hint').textContent = '💡 ' + this.state.target.hint;
+      };
+    },
+
+    cleanup() { clearTimeout(this._timeout); },
+
+    nextRound() {
+      if (this.state.round >= this.state.items.length) {
+        this.finish();
+        return;
+      }
+      this.state.target = this.state.items[this.state.round];
+      this.state.disabled = false;
+      this.state.hintUsed = false;
+      $('#sc-hint').textContent = '';
+      updateDots('#sc-dots', this.state.items.length, this.state.round, this.state.round);
+
+      const sentenceHtml = this.state.target.sentence.replace('___', '<span class="blank">_____</span>');
+      $('#sc-sentence').innerHTML = sentenceHtml;
+
+      const choices = shuffle([...this.state.target.options]);
+      const grid = $('#sc-choices');
+      grid.innerHTML = '';
+      choices.forEach(opt => {
+        const btn = el('button', 'vocab-choice-btn', opt);
+        btn.onclick = () => this.onChoice(opt, btn);
+        grid.appendChild(btn);
+      });
+
+      speakSentence(this.state.target.sentence.replace('___', 'blank'));
+    },
+
+    onChoice(chosen, btn) {
+      if (this.state.disabled) return;
+      if (chosen === this.state.target.answer) {
+        this.state.disabled = true;
+        btn.classList.add('correct');
+        if (!this.state.hintUsed) {
+          this.state.stars++;
+          this.state.results.push({ word: this.state.target.answer, correct: true });
+        } else {
+          this.state.results.push({ word: this.state.target.answer, correct: false });
+        }
+        Progress.recordCorrect(this.state.target.answer);
+        $('#sc-stars').textContent = this.state.stars;
+        celebrate();
+        speakSentence(this.state.target.sentence.replace('___', this.state.target.answer));
+        this.state.round++;
+        this._timeout = setTimeout(() => this.nextRound(), 2800);
+      } else {
+        btn.classList.add('wrong');
+        btn.addEventListener('animationend', () => btn.classList.remove('wrong'), { once: true });
+        playWrongSound();
+        speakInstruction('Try again!');
+      }
+    },
+
+    finish() {
+      Progress.recordGame();
+      pendingResults = {
+        mode: 'Sentence Builder',
+        icon: '📝',
+        stars: this.state.stars,
+        total: this.state.items.length,
+        results: this.state.results,
+        replayMode: 'sentence'
+      };
+      showScreen('results');
+      renderResults();
+    }
+  };
+
+  // --- Advanced Spelling ---
+  const SpellAdvanced = {
+    state: { round: 0, stars: 0, word: '', words: [], results: [] },
+
+    start() {
+      const total = 10;
+      this.state = { round: 0, stars: 0, word: '', words: shuffle(SPELL_WORDS_ADV).slice(0, total), results: [] };
+      showScreen('spell-advanced');
+      $('#spa-stars').textContent = '0';
+      $('#spa-feedback').textContent = '';
+      $('#spa-feedback').className = 'spa-feedback';
+      $('#spa-input').value = '';
+      updateDots('#spa-dots', total, 0, 0);
+      speakInstruction('Listen and spell the word!');
+      setTimeout(() => this.nextRound(), 1200);
+
+      $('#spa-replay').onclick = () => speak(this.state.word, state.speechRate);
+      $('#spa-check').onclick = () => this.checkAnswer();
+      $('#spa-input').onkeydown = (e) => {
+        if (e.key === 'Enter') this.checkAnswer();
+      };
+    },
+
+    cleanup() {},
+
+    nextRound() {
+      if (this.state.round >= this.state.words.length) {
+        this.finish();
+        return;
+      }
+      this.state.word = this.state.words[this.state.round];
+      updateDots('#spa-dots', this.state.words.length, this.state.round, this.state.round);
+      $('#spa-input').value = '';
+      $('#spa-feedback').textContent = '';
+      $('#spa-feedback').className = 'spa-feedback';
+      $('#spa-input').focus();
+      setTimeout(() => speak(this.state.word, state.speechRate), 200);
+    },
+
+    checkAnswer() {
+      const input = $('#spa-input').value.trim().toLowerCase();
+      if (!input) return;
+      const fb = $('#spa-feedback');
+      if (input === this.state.word.toLowerCase()) {
+        fb.textContent = '✓ Correct!';
+        fb.className = 'spa-feedback correct';
+        Progress.recordCorrect(this.state.word);
+        this.state.stars++;
+        this.state.results.push({ word: this.state.word, correct: true });
+        $('#spa-stars').textContent = this.state.stars;
+        celebrate();
+        this.state.round++;
+        setTimeout(() => this.nextRound(), 1800);
+      } else {
+        fb.textContent = '✗ The word is: ' + this.state.word;
+        fb.className = 'spa-feedback wrong';
+        playWrongSound();
+        this.state.results.push({ word: this.state.word, correct: false });
+        this.state.round++;
+        setTimeout(() => this.nextRound(), 3000);
+      }
+    },
+
+    finish() {
+      Progress.recordGame();
+      pendingResults = {
+        mode: 'Spelling Test',
+        icon: '✍️',
+        stars: this.state.stars,
+        total: this.state.words.length,
+        results: this.state.results,
+        replayMode: 'spell-advanced'
+      };
+      showScreen('results');
+      renderResults();
+    }
+  };
+
   // --- Back buttons ---
   function initBackButtons() {
     $$('.back-btn').forEach(btn => {
@@ -873,6 +1404,9 @@
         } else if (target === 'words') {
           showScreen('words');
           renderWords();
+        } else if (target === 'game-select') {
+          showScreen('game-select');
+          renderGameSelect();
         } else {
           showScreen('home');
           initHome();
@@ -896,10 +1430,17 @@
   function init() {
     loadVoices();
     loadSettings();
-    Progress.load();
+    initProfilePicker();
     initSplash();
-    initGameSelect();
     initBackButtons();
+
+    // Remember last profile and skip picker
+    try {
+      const last = localStorage.getItem('jwa-lastProfile');
+      if (last && PROFILES[last]) {
+        // Still show picker - just makes it easier to switch
+      }
+    } catch {}
   }
 
   if (document.readyState === 'loading') {
